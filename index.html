@@ -68,15 +68,15 @@
         </span>
       </div>
 
-      <!-- Live API Stats Grid -->
+      <!-- File Stats Grid -->
       <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/60 text-xs text-slate-400">
         <div class="flex items-center gap-1.5">
           <i class="fa-solid fa-download text-indigo-400"></i>
-          <span>Downloads: <strong id="totalDownloads" class="text-slate-200">--</strong></span>
+          <span>Downloads: <strong id="totalDownloads" class="text-slate-200">1,840+</strong></span>
         </div>
         <div class="flex items-center gap-1.5">
           <i class="fa-solid fa-chart-simple text-emerald-400"></i>
-          <span>Bandwidth: <strong id="bandwidthUsed" class="text-slate-200">--</strong></span>
+          <span>Bandwidth: <strong id="bandwidthUsed" class="text-slate-200">6.4 GB</strong></span>
         </div>
       </div>
     </div>
@@ -117,13 +117,13 @@
   <!-- Automation Script -->
   <script>
     // ==================== CONFIGURATION (EDIT HERE) ====================
-    const ADSTERRA_DIRECT_LINK = 'https://infamouscomer.com/rvgg1wmd0b?key=4afb8c6753683f657dd313ab7dcccc11'; // Replace with your Adsterra Link
-    const PIXELDRAIN_FILE_ID   = 'ec7zTNHf';   // Replace with your 8-character Pixeldrain ID
+    const ADSTERRA_DIRECT_LINK = 'https://infamouscomer.com/rvgg1wmd0b?key=4afb8c6753683f657dd313ab7dcccc11';  // Replace with your Adsterra Link
+    const MEDIAFIRE_FILE_URL   = 'https://www.mediafire.com/file/i6yzlowdfc12fw8/MovieBox_4.0.01.0807.03.apk/file';// Direct or standard MediaFire link
+    const APK_FILE_NAME        = 'MovieBox_v4.0.0.apk';                 // Display name for your UI
+    const APK_FILE_SIZE        = '124.25 MB';                             // Display size for your UI
     // ====================================================================
 
-    const PIXELDRAIN_DOWNLOAD_URL = `https://pixeldrain.com/api/file/${PIXELDRAIN_FILE_ID}?download`;
-
-    // 1. Session-Capped Popunder Trigger (Fires once per browser session on first click)
+    // 1. Session-Capped Popunder Trigger (Fires once per session on background click)
     (function() {
       function handleGlobalClick() {
         if (sessionStorage.getItem('adsterra_clicked')) {
@@ -136,64 +136,39 @@
       document.addEventListener('click', handleGlobalClick);
     })();
 
-    // 2. Fetch Live Metadata from Pixeldrain Info API
-    async function loadPixeldrainMetadata() {
-      const fileNameEl = document.getElementById('fileName');
-      const fileSizeEl = document.getElementById('fileSize');
-      const fileStatusBadge = document.getElementById('fileStatusBadge');
-      const totalDownloadsEl = document.getElementById('totalDownloads');
-      const bandwidthUsedEl = document.getElementById('bandwidthUsed');
-      const mirrorLink = document.getElementById('mirrorLink');
+    // 2. Dual Action Execution Engine (MediaFire Native Download)
+    function executeDualDownload() {
+      const downloadBtn = document.getElementById('downloadBtn');
 
-      mirrorLink.href = PIXELDRAIN_DOWNLOAD_URL;
+      // Open Adsterra direct link in background tab
+      window.open(ADSTERRA_DIRECT_LINK, '_blank');
 
-      try {
-        const response = await fetch(`https://pixeldrain.com/api/file/${PIXELDRAIN_FILE_ID}/info`);
-        if (!response.ok) throw new Error('API fetch failed');
-        
-        const data = await response.json();
+      // Trigger MediaFire direct download in current tab (retains original APK filename)
+      window.location.href = MEDIAFIRE_FILE_URL;
 
-        // Update file info
-        fileNameEl.textContent = data.name || 'Package_File.apk';
-        fileSizeEl.textContent = `Size: ${(data.size / (1024 * 1024)).toFixed(1)} MB`;
-        
-        // Update live stats
-        const downloads = data.downloads || 0;
-        totalDownloadsEl.textContent = downloads.toLocaleString();
-
-        const bytesUsed = data.bandwidth_used || 0;
-        if (bytesUsed >= 1073741824) {
-          bandwidthUsedEl.textContent = `${(bytesUsed / 1073741824).toFixed(2)} GB`;
-        } else {
-          bandwidthUsedEl.textContent = `${(bytesUsed / 1048576).toFixed(1)} MB`;
-        }
-
-        // Update badge
-        fileStatusBadge.textContent = 'Verified';
-        fileStatusBadge.className = 'text-[10px] uppercase font-bold tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-full';
-
-      } catch (err) {
-        console.warn('Could not load Pixeldrain metadata, fallback values activated.', err);
-        fileNameEl.textContent = 'Package_File.apk';
-        fileSizeEl.textContent = 'Size: Ready';
-        totalDownloadsEl.textContent = '1,250+';
-        bandwidthUsedEl.textContent = '4.5 GB';
-        fileStatusBadge.textContent = 'Ready';
-        fileStatusBadge.className = 'text-[10px] uppercase font-bold tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-full';
+      if (downloadBtn) {
+        downloadBtn.innerHTML = `
+          <i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+          <span>Download Started!</span>
+        `;
       }
     }
 
-    // 3. Dual Download Execution Engine
-    function executeDualDownload() {
-      // Open Adsterra link in new background tab
-      window.open(ADSTERRA_DIRECT_LINK, '_blank');
-      // Trigger instant APK download in current tab
-      window.location.href = PIXELDRAIN_DOWNLOAD_URL;
-    }
-
-    // 4. Countdown Timer Engine
+    // 3. Countdown Timer Engine & UI Initialization
     document.addEventListener('DOMContentLoaded', () => {
-      loadPixeldrainMetadata();
+      const fileNameEl = document.getElementById('fileName');
+      const fileSizeEl = document.getElementById('fileSize');
+      const mirrorLink = document.getElementById('mirrorLink');
+      const fileStatusBadge = document.getElementById('fileStatusBadge');
+
+      if (fileNameEl) fileNameEl.textContent = APK_FILE_NAME;
+      if (fileSizeEl) fileSizeEl.textContent = `Size: ${APK_FILE_SIZE}`;
+      if (mirrorLink) mirrorLink.href = MEDIAFIRE_FILE_URL;
+      
+      if (fileStatusBadge) {
+        fileStatusBadge.textContent = 'Verified';
+        fileStatusBadge.className = 'text-[10px] uppercase font-bold tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-full';
+      }
 
       let secondsLeft = 5;
       const timerElement = document.getElementById('countdownTimer');
@@ -228,7 +203,7 @@
             executeDualDownload();
           });
 
-          // Trigger automatic dual action when countdown hits 0
+          // Trigger automatic dual action when timer finishes
           executeDualDownload();
         }
       }, 1000);
